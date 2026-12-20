@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+body {
+  @apply min-h-screen bg-gradient-to-b from-sky-200 to-amber-50 bg-fixed text-slate-900 antialiased;
+}
+
+/* Younger children get bigger text and controls; every size here is in rem. */
+html[data-band="explorer"] {
+  font-size: 118%;
+}
+html[data-band="builder"] {
+  font-size: 106%;
+}
+
+:focus-visible {
+  outline: 3px solid #4338ca;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* A friendly heading face that is already on the computer, so nothing is downloaded. */
+.playful {
+  font-family: "Comic Sans MS", "Chalkboard SE", "Segoe UI", system-ui, sans-serif;
+}

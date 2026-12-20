@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+bin/
+obj/
+gen/
+test-results/
+playwright-report/
+*.db
+.env*
+.next/
+out/
+next-env.d.ts
+wwwroot/admin/

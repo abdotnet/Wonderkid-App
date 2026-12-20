@@ -1,0 +1,11 @@
+{
+  "name": "desktopgames",
+  "private": true,
+  "workspaces": ["apps/desktop", "apps/admin"],
+  "scripts": {
+    "dev": "npm run tauri -w apps/desktop -- dev",
+    "build": "npm run tauri -w apps/desktop -- build",
+    "test": "npm test -w apps/desktop",
+    "build:admin": "npm run build -w apps/admin"
+  }
+}

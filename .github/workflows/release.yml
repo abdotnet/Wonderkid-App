@@ -1,0 +1,39 @@
+# Builds a signed Windows installer. Needs the secrets WINDOWS_CERTIFICATE (base64 .pfx) and
+# WINDOWS_CERTIFICATE_PASSWORD, and the repository variable API_URL. It refuses to build unsigned.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - name: Import the signing certificate and build
+        shell: pwsh
+        env:
+          CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          DESKTOPGAMES_API_URL: ${{ vars.API_URL }}
+        run: |
+          if (-not $env:CERTIFICATE) { throw "No signing certificate: not releasing." }
+          [IO.File]::WriteAllBytes("cert.pfx", [Convert]::FromBase64String($env:CERTIFICATE))
+          $cert = Import-PfxCertificate -FilePath cert.pfx -CertStoreLocation Cert:\CurrentUser\My `
+            -Password (ConvertTo-SecureString $env:PASSWORD -AsPlainText -Force)
+          Remove-Item cert.pfx
+          $config = @{ bundle = @{ windows = @{
+            certificateThumbprint = $cert.Thumbprint
+            digestAlgorithm = "sha256"
+            timestampUrl = "http://timestamp.digicert.com" } } } | ConvertTo-Json -Depth 5
+          Set-Content -Path signing.json -Value $config -Encoding utf8
+          npm run tauri -w apps/desktop -- build --config ../../signing.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe

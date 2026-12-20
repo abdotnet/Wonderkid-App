@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DesktopGames.Api.Tests/DesktopGames.Api.Tests.csproj" />
+  <Project Path="DesktopGames.Api/DesktopGames.Api.csproj" />
+</Solution>
